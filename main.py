@@ -114,8 +114,8 @@ DB_PATH = os.getenv("DB_PATH", "bot.db")
 # --- ІІ-КОНСУЛЬТАНТ (преміум-опція; вмикається наявністю ключа) ---
 AI_API_KEY  = os.getenv("AI_API_KEY", "").strip()
 AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api.groq.com/openai/v1").strip()
-AI_MODEL    = os.getenv("AI_MODEL", "llama-3.1-8b-instant").strip()
-AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "15") or 15)
+AI_MODEL    = os.getenv("AI_MODEL", "openai/gpt-oss-20b").strip()
+AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "30") or 30)
 AI_ENABLED  = bool(AI_API_KEY)
 BTN_AI = "💬 Консультант"
 AI_INTRO = ("💬 <b>Консультант</b>\n\n"
@@ -717,7 +717,7 @@ def _ai_system_prompt():
         f"Ти — {persona} «{BRAND}». Спілкуйся українською, тепло і коротко (2–4 речення).\n"
         "Відповідай ЛИШЕ про наші послуги, ціни, догляд і запис. На сторонні теми чемно повертай до запису.\n"
         "Не вигадуй послуг чи цін, яких немає у списку нижче. Точну ціну підтверджує адміністратор після огляду.\n"
-        "Коли доречно — запропонуй натиснути кнопку запису.\n"
+        "Коли доречно — підкажи натиснути кнопку «📅 Записатися» в меню внизу екрана.\n"
         f"{extra}\n\n"
         f"НАШІ ПОСЛУГИ ТА ЦІНИ:\n{_ai_prices_text()}\n\n"
         f"Контакти: {ADDRESS}"
@@ -763,7 +763,7 @@ async def ai_start(u: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await u.message.reply_text(AI_INTRO, parse_mode=ParseMode.HTML, reply_markup=_ai_kb())
 
 async def ai_router(u: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if not ctx.user_data.get("ai_mode"):
+    if False:
         return
     uid = u.effective_user.id
     if _ai_usage(uid) >= AI_DAILY_LIMIT:
@@ -861,7 +861,7 @@ def main():
     if AI_ENABLED:
         app.add_handler(MessageHandler(filters.Regex(f"^{re.escape(BTN_AI)}$"), ai_start))
         app.add_handler(CallbackQueryHandler(ai_exit, pattern="^ai_exit$"))
-        app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, ai_router), group=1)
+        app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, ai_router))
         log.info("ІІ-консультант увімкнено: model=%s", AI_MODEL)
 
     log.info("Бот запису запущено ✅  DB=%s", DB_PATH)
